@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+// ==========================
+// User Model
+// ==========================
+model User {
+  id_user    Int       @id @default(autoincrement())
+  email      String    @unique
+  password   String
+  fname      String?
+  lname      String?
+  bio        String?
+  removed    Boolean   @default(false)      // soft delete flag
+  deletedAt  DateTime?                       // timestamp of deletion
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  recipes    Recipe[]
+  ratings    Rating[]
+  comments   Comment[]
+  following  Follow[] @relation("UserFollowing")
+  followers  Follow[] @relation("UserFollowers")
+}
+
+// ==========================
+// Recipe Model
+// ==========================
+model Recipe {
+  id_recipe   Int          @id @default(autoincrement())
+  userId      Int
+  title       String
+  description String?
+  cuisine     String?
+  prepTime    Int?         // minutes
+  cookTime    Int?
+  servings    Int?
+  removed      Boolean       @default(false)   
+  deletedAt    DateTime?                      
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  user        User         @relation(fields: [userId], references: [id_user])
+  ingredients Ingredient[]
+  instructions Instruction[]
+  ratings     Rating[]
+  comments    Comment[]
+}
+
+// ==========================
+// Ingredient Model
+// ==========================
+model Ingredient {
+  id_ingredient Int    @id @default(autoincrement())
+  recipeId      Int
+  name          String
+  quantity      String
+
+  // Relations
+  recipe        Recipe @relation(fields: [recipeId], references: [id_recipe])
+}
+
+// ==========================
+// Instruction Model
+// ==========================
+model Instruction {
+  id_instruction Int    @id @default(autoincrement())
+  recipeId       Int
+  stepNumber     Int
+  description    String
+
+  // Relations
+  recipe         Recipe @relation(fields: [recipeId], references: [id_recipe])
+
+  @@unique([recipeId, stepNumber]) // ensures unique step numbers per recipe
+}
+
+// ==========================
+// Rating Model
+// ==========================
+model Rating {
+  id_rating  Int      @id @default(autoincrement())
+  recipeId   Int
+  userId     Int
+  rating     Int
+  createdAt  DateTime @default(now())
+
+  // Relations
+  recipe     Recipe   @relation(fields: [recipeId], references: [id_recipe])
+  user       User     @relation(fields: [userId], references: [id_user])
+
+  @@unique([recipeId, userId]) // one rating per user per recipe
+}
+
+// ==========================
+// Comment Model
+// ==========================
+model Comment {
+  id_comment  Int      @id @default(autoincrement())
+  recipeId    Int
+  userId      Int
+  commentText String
+  createdAt   DateTime @default(now())
+
+  // Relations
+  recipe      Recipe   @relation(fields: [recipeId], references: [id_recipe])
+  user        User     @relation(fields: [userId], references: [id_user])
+}
+
+// ==========================
+// Follow Model
+// ==========================
+model Follow {
+  followerId  Int
+  followingId Int
+  createdAt   DateTime @default(now())
+
+  // Relations
+  follower    User @relation("UserFollowing", fields: [followerId], references: [id_user])
+  following   User @relation("UserFollowers", fields: [followingId], references: [id_user])
+
+  @@id([followerId, followingId]) // composite primary key
+}
