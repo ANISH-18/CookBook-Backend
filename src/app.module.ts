@@ -31,7 +31,7 @@ import { RealtimeResolver } from './realtime/realtime.resolver';
   imports: [
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      autoSchemaFile: join(process.cwd(), 'src/schema.gql'), // Data first or Schema 
        subscriptions: {
         'graphql-ws': true, // enables WebSocket subscriptions
       },

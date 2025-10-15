@@ -25,8 +25,8 @@ export class PubSubService implements OnModuleDestroy {
     });
 
     // ioredis events
-    this.publisher.on('ready', () => this.logger.log('✅ Redis Publisher ready'));
-    this.subscriber.on('ready', () => this.logger.log('✅ Redis Subscriber ready'));
+    this.publisher.on('ready', () => this.logger.log(' Redis Publisher ready'));
+    this.subscriber.on('ready', () => this.logger.log(' Redis Subscriber ready'));
 
     this.publisher.on('connect', () => this.logger.log('Publisher socket connected'));
     this.subscriber.on('connect', () => this.logger.log('Subscriber socket connected'));

@@ -14,7 +14,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     const redisUrl = process.env.REDIS_URL;
     if (!redisUrl) {
-      this.logger.error('❌ REDIS_URL is not set in .env file');
+      this.logger.error('REDIS_URL is not set in .env file');
       throw new Error('REDIS_URL environment variable is required');
     }
 
@@ -29,7 +29,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
     await this.client.set('bootstrap-check', 'ok');
     const value = await this.client.get('bootstrap-check');
-    this.logger.log(`🔎 Redis bootstrap test value: ${value}`);
+    this.logger.log(`Redis bootstrap test value: ${value}`);
   }
 
   getClient(): RedisClientType {
@@ -39,7 +39,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async onModuleDestroy() {
     if (this.client) {
       await this.client.disconnect();
-      this.logger.log('❌ Disconnected from Redis');
+      this.logger.log('Disconnected from Redis');
     }
   }
 }
